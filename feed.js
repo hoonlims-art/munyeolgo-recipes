@@ -37,7 +37,7 @@ if(typeof SHELF!=='undefined'&&typeof CHEFS!=='undefined'&&CHEFS.length)(functio
  var s='';try{s=window.App&&App.text?String(App.text('feed')||''):''}catch(e){}if(!s)return;
  var d=FEED.read(s,FEED.shelf,FEED.have);if(!d.ok)return;
  var must=function(y){return FEED.shelf[y[0]]&&!y[2]},some=function(y){return FEED.shelf[y[0]]&&y[2]},rest=function(y){return!FEED.shelf[y[0]]},nam=function(y){return y[0]};
- d.list.map(FEED.pass).filter(Boolean).forEach(function(r){var id=r.t+'/'+r.by;
+ d.list.map(FEED.pass).filter(Boolean).forEach(function(r){var id=r.t+'/'+r.by;if(window.WHOS&&!WHOS[r.by])WHOS[r.by]=r.by;
   CHEFS.push([r.t,r.by,r.how,r.g.filter(must).map(nam).join(' '),r.g.filter(some).map(nam).join(' '),r.g.filter(rest).map(nam).join(', '),r.u,r.k,r.p,r.e]);
   CHOW[id]=[r.min,r.lv,r.g,r.st,r.tip];if(!ROLE[r.by]&&r.role!=='셰프')ROLE[r.by]=r.role;if(r.pic&&PHOTO[r.pic]&&!PHOTO[r.t])PHOTO[r.t]=[PHOTO[r.pic][0],1];
   if(window.TV)TV.list.unshift([r.t,r.by]);FEED.ids.push(id)});
