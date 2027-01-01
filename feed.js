@@ -22,14 +22,22 @@ var FEED=(function(){
   if(!o||!Array.isArray(o.list)||!/^20\d\d-\d\d-\d\d$/.test(o.day))return{ok:false,day:'',list:out,no:['파일 모양이 다름']};
   o.list.slice(0,MAX).forEach(function(a,i){var r=one(a,shelf),k;if(typeof r==='string'){no.push((a&&a.t||i+1)+': '+r);return}k=key(r.t);if(have[k]||seen[k]){no.push(r.t+': 이미 있는 이름');return}seen[k]=1;out.push(r)});
   return{ok:true,day:o.day,list:out,no:no}}
- return{read:read,key:key,JOB:JOB,ids:[]}})();
+ // 사람 이름 대신 쓰는 번호. 같은 이름은 늘 같은 번호가 된다
+ function no(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return'h'+(h>>>0).toString(36)}
+ // 출시용(PLAY)에서는 받은 요리에서도 사람 이름을 뺀다. 글에 이름이 섞인 요리는 버리고, 앱에 없는 방송 이름은 적지 않는다
+ var SHOWS=Object.create(null);
+ function pass(r){if(typeof window==='undefined'||!window.PLAY)return r;
+  var n=key(r.by),how=r.how.replace(/ ?방송 이름은 '.+?'(입니다|에 나온[^.]*)\. ?/,'').trim(),c=(r.p.match(/^(tvN|KBS\d?|MBC|SBS|JTBC|MBN|EBS|TV조선|채널A|올리브|ENA|넷플릭스|티빙)(?= )/)||[''])[0];
+  if(!how||key([r.t,how,r.tip].concat(r.st).join('|')).indexOf(n)>=0)return null;
+  return{t:r.t,by:no(r.by),role:'셰프',how:how,u:'',k:'',p:SHOWS[r.p]?r.p:/^유튜브/.test(r.p)?'유튜브 영상':(c?c+' ':'')+'요리 방송',e:r.e,pic:r.pic,min:r.min,lv:r.lv,tip:r.tip.replace(/ ?방송 이름은 [^.]*\./g,''),g:r.g,st:r.st}}
+ return{read:read,key:key,JOB:JOB,ids:[],no:no,pass:pass,shows:SHOWS}})();
 if(typeof SHELF!=='undefined'&&typeof CHEFS!=='undefined'&&CHEFS.length)(function(){
  FEED.shelf=Object.create(null);FEED.have=Object.create(null);SHELF.forEach(function(s){Object.keys(s[1]).forEach(function(n){FEED.shelf[n]=1})});
- CHEFS.forEach(function(a){FEED.have[FEED.key(a[0])]=1});HOMES.forEach(function(a){FEED.have[FEED.key(a[0])]=1});
+ CHEFS.forEach(function(a){FEED.have[FEED.key(a[0])]=1;FEED.shows[a[8]]=1});HOMES.forEach(function(a){FEED.have[FEED.key(a[0])]=1});
  var s='';try{s=window.App&&App.text?String(App.text('feed')||''):''}catch(e){}if(!s)return;
  var d=FEED.read(s,FEED.shelf,FEED.have);if(!d.ok)return;
  var must=function(y){return FEED.shelf[y[0]]&&!y[2]},some=function(y){return FEED.shelf[y[0]]&&y[2]},rest=function(y){return!FEED.shelf[y[0]]},nam=function(y){return y[0]};
- d.list.forEach(function(r){var id=r.t+'/'+r.by;
+ d.list.map(FEED.pass).filter(Boolean).forEach(function(r){var id=r.t+'/'+r.by;
   CHEFS.push([r.t,r.by,r.how,r.g.filter(must).map(nam).join(' '),r.g.filter(some).map(nam).join(' '),r.g.filter(rest).map(nam).join(', '),r.u,r.k,r.p,r.e]);
   CHOW[id]=[r.min,r.lv,r.g,r.st,r.tip];if(!ROLE[r.by]&&r.role!=='셰프')ROLE[r.by]=r.role;if(r.pic&&PHOTO[r.pic]&&!PHOTO[r.t])PHOTO[r.t]=[PHOTO[r.pic][0],1];
   if(window.TV)TV.list.unshift([r.t,r.by]);FEED.ids.push(id)});

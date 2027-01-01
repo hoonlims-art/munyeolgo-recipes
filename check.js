@@ -14,6 +14,7 @@ d.list.forEach(r=>{
  if(sum>r.min)bad.push(t+': 순서의 시간 '+sum+'분이 전체 '+r.min+'분보다 김');
  if(/\d+\s*분(?!의)/.test(st.replace(/\[[^\]]*\]/g,'')))see.push(t+': 순서의 시간은 [6분]처럼 적는다');
  r.st.forEach(x=>{if(!/[.]$/.test(x))see.push(t+': 문장 끝 '+x.slice(-12))});
+ if(FEED.key([r.t,r.how,r.tip].concat(r.st).join('|')).indexOf(FEED.key(r.by))>=0)bad.push(t+': 글에 사람 이름이 섞임');
  if(r.pic?!pics.has(r.pic):true)bad.push(t+': 사진 이름 '+(r.pic||'없음'));
  r.g.forEach(g=>{const n=g[0];if(!shelf[n]&&!season.has(n))see.push(t+': 처음 보는 양념 이름 '+n);
   const w=n.replace(/^(다진|삶은)/,'');if(!WORDS.includes(n)&&!st.includes(n)&&!st.includes(w)&&!st.includes(n.slice(-2))&&!g[2]&&shelf[n])bad.push(t+': 순서에 안 나오는 재료 '+n)});
